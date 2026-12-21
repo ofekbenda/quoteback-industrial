@@ -1,5 +1,8 @@
 import vinext from "vinext";
 import { defineConfig } from "vite";
+import { copyFileSync, mkdirSync } from "node:fs";
+import { createRequire } from "node:module";
+import { resolve } from "node:path";
 import hostingConfig from "./.openai/hosting.json";
 import { readExecutionProfile } from "./scripts/execution-profile.mjs";
 import { configureToolEnvironment } from "./scripts/tool-environment.mjs";
@@ -39,6 +42,12 @@ const localBindingConfig = {
 
 export default defineConfig(async ({ command }) => {
   configureToolEnvironment(process.cwd());
+
+  // Serve the matching PDF.js worker as a local public asset in dev and build.
+  const require = createRequire(import.meta.url);
+  const publicDir = resolve(process.cwd(), "public");
+  mkdirSync(publicDir, { recursive: true });
+  copyFileSync(require.resolve("pdfjs-dist/build/pdf.worker.min.mjs"), resolve(publicDir, "pdf.worker.min.mjs"));
 
   // Wrangler snapshots its log path while the Cloudflare plugin is imported.
   const { cloudflare } = await import("@cloudflare/vite-plugin");

@@ -27,8 +27,9 @@ export async function extractPdfDocument(doc:PdfDocument):Promise<string>{
 }
 export async function readPdfFile(file:File):Promise<string>{
  const pdf=await import("pdfjs-dist");
- const worker=await import("pdfjs-dist/build/pdf.worker.min.mjs?url");
- pdf.GlobalWorkerOptions.workerSrc=worker.default;
+ // The Vite config copies the worker from the installed PDF.js package into public/.
+ // Avoid importing the worker through Vite, which can fail in dev dependency analysis.
+ pdf.GlobalWorkerOptions.workerSrc=`/pdf.worker.min.mjs?v=${encodeURIComponent(pdf.version)}`;
  const bytes=new Uint8Array(await file.arrayBuffer());
  const task=pdf.getDocument({data:bytes,isEvalSupported:false,disableFontFace:true});
  const doc=await task.promise;

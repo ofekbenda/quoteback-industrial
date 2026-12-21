@@ -43,3 +43,6 @@ yarn-error.log*
 
 # OS metadata
 .DS_Store
+
+# PDF.js worker generated from the installed package by Vite
+/public/pdf.worker.min.mjs
