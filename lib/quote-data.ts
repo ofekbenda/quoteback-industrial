@@ -1,5 +1,6 @@
 export type Status = "Draft"|"Sent"|"Awaiting approval"|"Negotiation"|"Won"|"Lost"|"On hold"|"Awaiting response"|"Partial response"|"Quote received"|"Closed";
-export type Line = {part:string;description:string;qty:number;price:number;lead:string};
+export type PriceTier = {qty:number;price:number};
+export type Line = {part:string;description:string;qty:number;price:number;lead:string;priceTiers?:PriceTier[]};
 export type RecordItem = {id:string;kind:"customer"|"supplier";company:string;project:string;owner:string;status:Status;currency:string;lines:Line[];date:string;due:string;note:string;source?:string;activity:{date:string;message:string}[]};
 export type Settings = {language:"en"|"he";time:string;days:string[];timezone:string;briefing:boolean;channel:"in-app"|"email";threshold:number};
 export type Workspace = {records:RecordItem[];settings:Settings;drafts:{id:string;subject:string;body:string}[]};
@@ -27,12 +28,4 @@ export function seed(variant=0):Workspace {
  const records:RecordItem[]=data.slice(0,variant?5:undefined).map(([id,kind,company,project,owner,status,part,description,qty,price,ago,due])=>({id,kind,company:variant?"Bluepeak "+company.split(" ")[1]:company,project,owner,status,currency:"USD",lines:[{part,description,qty,price,lead:"4 weeks"}],date:dateOffset(ago),due:dateOffset(due),note:"Synthetic demonstration record",activity:[{date:dateOffset(ago),message:"Created demo record"}]}));
  return {records,settings:{language:"en",time:"08:00",days:["Sun","Mon","Tue","Wed","Thu"],timezone:"Asia/Jerusalem",briefing:true,channel:"in-app",threshold:4},drafts:[]};
 }
-export function extractEmail(body:string):Partial<RecordItem> {
- const company=body.match(/(?:company|customer|supplier|לקוח|ספק)\s*[:：]\s*([^\r\n]+)/i)?.[1]||"";
- const project=body.match(/(?:project|פרויקט)\s*[:：]\s*([^\r\n]+)/i)?.[1]||"";
- const part=body.match(/(?:part(?:\s*(?:number|no\.?))?|p\/?n|מק[״"׳']?ט)\s*[:：#]?\s*([A-Z0-9][A-Z0-9_.\/-]{2,})/i)?.[1]||"";
- const qty=body.match(/(?:qty|quantity|כמות)\s*[:：]?\s*([\d,]+)/i)?.[1]||body.match(/([\d,]+)\s*(?:pcs|units|יחידות)/i)?.[1];
- const price=body.match(/(?:unit price|price|מחיר)\s*[:：]?\s*(?:USD|EUR|ILS|[$€₪])?\s*([\d,.]+)/i)?.[1]||body.match(/[$€₪]\s*([\d,.]+)\s*(?:each|per unit|\/pc)/i)?.[1];
- const c=/[€]|\bEUR\b/i.test(body)?"EUR":/[₪]|\bILS\b/i.test(body)?"ILS":/[$]|\bUSD\b/i.test(body)?"USD":"";
- return {company,project,currency:c,lines:[{part,description:"",qty:qty?Number(qty.replaceAll(",","")):0,price:price?Number(price.replaceAll(",","")):0,lead:body.match(/(?:lead time|זמן אספקה)\s*[:：]\s*([^\r\n]+)/i)?.[1]||""}],source:body};
-}
+export {parseCommercialEmail} from "./email-parser";
