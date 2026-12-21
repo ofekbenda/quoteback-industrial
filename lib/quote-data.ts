@@ -1,7 +1,7 @@
 export type Status = "Draft"|"Sent"|"Awaiting approval"|"Negotiation"|"Won"|"Lost"|"On hold"|"Awaiting response"|"Partial response"|"Quote received"|"Closed";
 export type PriceTier = {qty:number;price:number};
 export type Line = {part:string;description:string;qty:number;price:number;lead:string;priceTiers?:PriceTier[]};
-export type RecordItem = {id:string;kind:"customer"|"supplier";company:string;project:string;owner:string;status:Status;currency:string;lines:Line[];date:string;due:string;note:string;source?:string;activity:{date:string;message:string}[]};
+export type RecordItem = {id:string;kind:"customer"|"supplier";company:string;project:string;reference?:string;owner:string;status:Status;currency:string;lines:Line[];date:string;due:string;note:string;source?:string;activity:{date:string;message:string}[]};
 export type Settings = {language:"en"|"he";time:string;days:string[];timezone:string;briefing:boolean;channel:"in-app"|"email";threshold:number};
 export type Workspace = {records:RecordItem[];settings:Settings;drafts:{id:string;subject:string;body:string}[]};
 export const customerStatuses:Status[]=["Draft","Sent","Awaiting approval","Negotiation","Won","Lost","On hold"];

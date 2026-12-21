@@ -1,5 +1,6 @@
 import vinext from "vinext";
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
+import { quoteAI } from "./scripts/vite/quote-ai.mjs";
 import { copyFileSync, mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
@@ -40,7 +41,7 @@ const localBindingConfig = {
     : [],
 };
 
-export default defineConfig(async ({ command }) => {
+export default defineConfig(async ({ command, mode }) => {
   configureToolEnvironment(process.cwd());
 
   // Serve the matching PDF.js worker as a local public asset in dev and build.
@@ -52,6 +53,7 @@ export default defineConfig(async ({ command }) => {
   // Wrangler snapshots its log path while the Cloudflare plugin is imported.
   const { cloudflare } = await import("@cloudflare/vite-plugin");
 
+  const env = loadEnv(mode, process.cwd(), "OPENAI_");
   return {
     server: {
       ...(managedLinux
@@ -62,6 +64,7 @@ export default defineConfig(async ({ command }) => {
         : {}),
     },
     plugins: [
+      quoteAI({key: process.env.OPENAI_API_KEY || env.OPENAI_API_KEY, model: process.env.OPENAI_MODEL || env.OPENAI_MODEL || "gpt-6.1-terra"}),
       vinext(),
       sites({ mockAuth: !managedLinux }),
       connectorPreview(),

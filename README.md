@@ -139,3 +139,16 @@ The portable build runs Vinext directly without a host `timeout` command. The ma
 
 - [vinext Documentation](https://github.com/cloudflare/vinext)
 - [Drizzle D1 Guide](https://orm.drizzle.team/docs/get-started/d1-new)
+
+## Local AI quotation import (OpenAI)
+
+1. Create a project API key at https://platform.openai.com/api-keys and configure API billing.
+2. In the repository root create an ignored `.env.local` file:
+
+```dotenv
+OPENAI_API_KEY=your_key_here
+OPENAI_MODEL=gpt-6.1-terra
+```
+
+3. Restart `npm run dev` and use **Import email / PDF → Analyze with AI**. Select a PDF directly or paste an entire email thread. The API receives the selected document when you click Analyze with AI. Only use synthetic or company-authorized data. Never commit or share the key. Each request can incur API charges; this prototype uses the loopback-only Vite development endpoint, not a public production AI service. A public release needs authenticated organization-level authorization, rate limits, budgets and data-handling review.
+4. Review the automatically filled company, direction, Priority PQ reference, line items, currency, quantity tiers, and evidence notes. Unknown or ambiguous fields need confirmation. Click Save only after review. Local extraction is available without a key for text-based PDFs and pasted email.
